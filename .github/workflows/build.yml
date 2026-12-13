@@ -1,0 +1,11 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S LitClipper -B build -DCMAKE_BUILD_TYPE=Release -DCOPY_PLUGIN_AFTER_BUILD=OFF
+      - run: cmake --build build --config Release
+      - uses: actions/upload-artifact@v4
+        with: { name: LitClipper-VST3, path: "build/LitClipper_artefacts/Release/VST3/*.vst3" }
