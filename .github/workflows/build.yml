@@ -8,4 +8,15 @@ jobs:
       - run: cmake -S LitClipper -B build -DCMAKE_BUILD_TYPE=Release -DCOPY_PLUGIN_AFTER_BUILD=OFF
       - run: cmake --build build --config Release
       - uses: actions/upload-artifact@v4
-        with: { name: LitClipper-VST3, path: "build/LitClipper_artefacts/Release/VST3/*.vst3" }
+        with: { name: LitClipper-VST3-Windows, path: "build/LitClipper_artefacts/Release/VST3/*.vst3" }
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S LitClipper -B build -DCMAKE_BUILD_TYPE=Release -DCOPY_PLUGIN_AFTER_BUILD=OFF -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+      - run: cmake --build build --config Release
+      - run: codesign --force --deep -s - "build/LitClipper_artefacts/Release/VST3/Lit Clipper.vst3"
+      - run: hdiutil create -volname "Lit Clipper" -srcfolder "build/LitClipper_artefacts/Release/VST3/Lit Clipper.vst3" -ov -format UDZO LitClipper.dmg
+      - uses: actions/upload-artifact@v4
+        with: { name: LitClipper-Mac-dmg, path: LitClipper.dmg }
+        
